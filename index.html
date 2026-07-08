@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poluser Pro Career 26 | Universal Live Matrix</title>
+    <style>
+        :root { --team-color: #00ff88; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0c0f12;
+            color: #ffffff;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            background: #161b22;
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+            border: 1px solid #30363d;
+            box-sizing: border-box;
+        }
+        h2, h3 { color: var(--team-color); text-align: center; margin-top: 0; transition: color 0.3s; }
+        .screen { display: none; }
+        .active { display: block; }
+        
+        .hud {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 12px;
+            border: 1px solid #21262d;
+        }
+        .hud-item { font-weight: bold; color: #8b949e; }
+        .hud-item span { color: #fff; }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #0d1117;
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #21262d;
+            gap: 2px;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            font-weight: bold;
+            font-size: 9px;
+            cursor: pointer;
+            padding: 6px 2px;
+            border-radius: 6px;
+            flex: 1;
+            text-align: center;
+        }
+        .nav-btn.active-tab { background: var(--team-color); color: #000; transition: background 0.3s; }
+
+        label { display: block; margin: 8px 0 4px; font-size: 13px; color: #c9d1d9; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #fff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            background: var(--team-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn:disabled {
+            background: #30363d !important;
+            color: #8b949e !important;
+            cursor: not-allowed;
+        }
+
+        .pitch-canvas {
+            background: #1e4620;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            height: 140px;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .pitch-line {
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 2px; background: rgba(255,255,255,0.3);
+        }
+        .goal-net {
+            position: absolute;
+            top: 40px;
+            height: 60px;
+            width: 12px;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 2px, transparent 2px, transparent 6px),
+                        repeating-linear-gradient(-45deg, rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 2px, transparent 2px, transparent 6px);
+            border: 1px solid #fff;
+            transition: transform 0.1s ease-out, background-color 0.2s;
+        }
+        .net-left { left: 0; border-left: none; border-radius: 0 4px 4px 0; }
+        .net-right { right: 0; border-right: none; border-radius: 4px 0 0 4px; }
+        
+        .net-ripple-left { animation: rippleLeft 0.4s ease-in-out infinite alternate; background-color: rgba(255, 255, 255, 0.4); }
+        .net-ripple-right { animation: rippleRight 0.4s ease-in-out infinite alternate; background-color: rgba(0, 255, 136, 0.3); }
+
+        @keyframes rippleLeft { 0% { transform: scaleX(1); } 100% { transform: scaleX(1.4) skewY(5deg); } }
+        @keyframes rippleRight { 0% { transform: scaleX(1); } 100% { transform: scaleX(1.4) skewY(-5deg); } }
+
+        .dot {
+            position: absolute; width: 8px; height: 8px;
+            border-radius: 50%; transform: translate(-50%, -50%);
+        }
+        .ball-dot {
+            position: absolute; width: 7px; height: 7px;
+            background: #fff; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease-out;
+            box-shadow: 0 0 4px #fff;
+        }
+
+        .match-report-card {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: none;
+        }
+        
+        .attribute-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .list-card {
+            background: #21262d;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border: 1px solid #30363d;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .news-item {
+            background: #21262d;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--team-color);
+            font-size: 12px;
+        }
+        .news-meta {
+            font-size: 10px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { padding: 5px; text-align: left; border-bottom: 1px solid #30363d; }
+        .highlight-row { background: rgba(0, 255, 136, 0.15); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="screen-setup" class="screen active">
+        <h2>⚽ Create Pro Player</h2>
+        <label>First & Last Name</label>
+        <input type="text" id="setup-name" value="Poluser Seven">
+
+        <label>Player Position</label>
+        <select id="setup-pos">
+            <option value="ST">ST (Striker)</option>
+            <option value="CF">CF (Center Forward)</option>
+            <option value="LW">LW (Left Winger)</option>
+            <option value="RW">RW (Right Winger)</option>
+            <option value="CAM">CAM (Attacking Mid)</option>
+            <option value="CM">CM (Central Mid)</option>
+            <option value="CDM">CDM (Defensive Mid)</option>
+            <option value="CB">CB (Center Back)</option>
+            <option value="GK">GK (Goalkeeper)</option>
+        </select>
+
+        <label>Select Nationality (Full 125 Nations Matrix)</label>
+        <select id="setup-nation"></select>
+
+        <label>Select League</label>
+        <select id="setup-league" onchange="populateClubs()">
+            <option value="Premier League">English Premier League</option>
+            <option value="La Liga">Spanish La Liga</option>
+            <option value="Ligue 1">French Ligue 1</option>
+            <option value="MLS">American MLS</option>
+            <option value="Serie A Brasil">Brazilian Serie A</option>
+        </select>
+
+        <label>Select Club Team</label>
+        <select id="setup-club"></select>
+
+        <button class="btn" onclick="startGame()">Kick Off Career</button>
+    </div>
+
+    <div id="game-hub" style="display:none;">
+        <div class="hud">
+            <div class="hud-item">Player: <span id="hud-name">-</span></div>
+            <div class="hud-item">Calendar: <span id="hud-date">-</span></div>
+            <div class="hud-item">Club: <span id="hud-club">-</span></div>
+            <div class="hud-item">Nation: <span id="hud-nation">-</span></div>
+            <div class="hud-item">OVR: <span id="hud-ovr" style="color:#00ff88">60</span></div>
+            <div class="hud-item">Skill Pool: <span id="hud-sp" style="color:#00ff88">0 SP</span></div>
+        </div>
+
+        <div class="nav-bar">
+            <button class="nav-btn active-tab" id="tab-match" onclick="showTab('match')">MATCH</button>
+            <button class="nav-btn" id="tab-news" onclick="showTab('news')">NEWS</button>
+            <button class="nav-btn" id="tab-standings" onclick="showTab('standings')">LEAGUE</button>
+            <button class="nav-btn" id="tab-rosters" onclick="showTab('rosters')">ROSTERS</button>
+            <button class="nav-btn" id="tab-skills" onclick="showTab('skills')">PRO TREE</button>
+        </div>
+
+        <div id="view-match" class="tab-view">
+            <h3 id="match-type-title">Matchday Loading...</h3>
+            <div class="scoreboard">
+                <span id="sb-home">HOME</span>
+                <span id="sb-score" style="color:#00ff88; font-size:16px;">0 - 0</span>
+                <span id="sb-away">AWAY</span>
+                <span id="sb-timer">00'</span>
+            </div>
+            
+            <div class="pitch-canvas" id="pitch">
+                <div class="goal-net net-left" id="net-l"></div>
+                <div class="pitch-line"></div>
+                <div class="goal-net net-right" id="net-r"></div>
+                <div class="ball-dot" id="v-ball" style="left:50%; top:50%;"></div>
+            </div>
+            
+            <div id="match-ticker" style="font-style: italic; min-height: 25px; text-align: center; color: #8b949e; font-size: 11px;">Ready for kick off.</div>
+            
+            <div class="match-report-card" id="match-report">
+                <h4 style="margin: 0 0 5px 0; color:#00ff88;">📊 Match Rating Performance</h4>
+                <div>Your Match Rating: <span id="rep-rating" style="font-weight:bold; color:#fff;">-</span></div>
+                <div>Skill Points Gained: <span id="rep-sp" style="font-weight:bold; color:#00ff88;">-</span></div>
+            </div>
+
+            <button class="btn" id="play-match-btn" onclick="runMatchEngine()">Sim Matchday</button>
+        </div>
+
+        <div id="view-news" class="tab-view" style="display:none;">
+            <h3>📰 Feed & Live Transfers Matrix</h3>
+            <div id="news-feed-container" style="overflow-y: auto; max-height: 320px; padding-right: 4px;"></div>
+        </div>
+
+        <div id="view-standings" class="tab-view" style="display:none;">
+            <h3 id="table-title">Standings</h3>
+            <div style="overflow-y: auto; max-height: 280px;">
+                <table>
+                    <thead>
+                        <tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr>
+                    </thead>
+                    <tbody id="standings-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-rosters" class="tab-view" style="display:none;">
+            <h3>Rosters & Live Player Stats</h3>
+            <select id="roster-select-team" onchange="renderRosterView()"></select>
+            <div style="overflow-y: auto; max-height: 240px;">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Pos</th><th>OVR</th><th>APP</th><th>G</th></tr>
+                    </thead>
+                    <tbody id="roster-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-skills" class="tab-view" style="display:none;">
+            <h3>Upgrade Attribute Tree</h3>
+            <div class="attribute-grid" id="skills-grid"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const nationalDatabase = [
+        {name:"Argentina", rat:89}, {name:"France", rat:89}, {name:"Spain", rat:88}, {name:"England", rat:88}, {name:"Brazil", rat:87},
+        {name:"Portugal", rat:86}, {name:"Netherlands", rat:86}, {name:"Belgium", rat:85}, {name:"Italy", rat:85}, {name:"Germany", rat:86},
+        {name:"Croatia", rat:84}, {name:"Morocco", rat:83}, {name:"Colombia", rat:83}, {name:"Uruguay", rat:84}, {name:"Mexico", rat:80},
+        {name:"USA", rat:80}, {name:"Japan", rat:81}, {name:"Senegal", rat:79}, {name:"Switzerland", rat:80}, {name:"Iran", rat:75},
+        {name:"Denmark", rat:80}, {name:"South Korea", rat:78}, {name:"Australia", rat:75}, {name:"Ukraine", rat:79}, {name:"Austria", rat:79},
+        {name:"Turkey", rat:80}, {name:"Ecuador", rat:78}, {name:"Peru", rat:76}, {name:"Poland", rat:77}, {name:"Sweden", rat:79},
+        {name:"Wales", rat:75}, {name:"Algeria", rat:77}, {name:"Chile", rat:76}, {name:"Nigeria", rat:78}, {name:"Egypt", rat:78},
+        {name:"Canada", rat:77}, {name:"Norway", rat:79}, {name:"Tunisia", rat:74}, {name:"Czechia", rat:77}, {name:"Scotland", rat:76},
+        {name:"Costa Rica", rat:73}, {name:"Romania", rat:75}, {name:"Slovakia", rat:75}, {name:"Venezuela", rat:75}, {name:"Greece", rat:76},
+        {name:"Ivory Coast", rat:78}, {name:"Jamaica", rat:74}, {name:"Cameroon", rat:76}, {name:"Ireland", rat:74}, {name:"South Africa", rat:74},
+        {name:"Mali", rat:75}, {name:"Honduras", rat:71}, {name:"Uzbekistan", rat:73}, {name:"Saudi Arabia", rat:73}, {name:"Finland", rat:73},
+        {name:"Georgia", rat:76}, {name:"Albania", rat:74}, {name:"Guatemala", rat:69}, {name:"Bolivia", rat:71}, {name:"New Zealand", rat:70},
+        {name:"China", rat:69}, {name:"Curaçao", rat:70}, {name:"Iceland", rat:73}, {name:"Northern Ireland", rat:72}, {name:"Gambia", rat:71},
+        {name:"Benin", rat:70}, {name:"Angola", rat:73}, {name:"Oman", rat:70}, {name:"Trinidad", rat:68}, {name:"Zambia", rat:71},
+        {name:"Syria", rat:68}, {name:"Uganda", rat:68}, {name:"Cape Verde", rat:73}, {name:"Jordan", rat:72}, {name:"Bahrain", rat:70},
+        {name:"Gabon", rat:72}, {name:"Luxembourg", rat:69}, {name:"Madagascar", rat:68}, {name:"Estonia", rat:66}, {name:"Cyprus", rat:67},
+        {name:"India", rat:65}, {name:"Tanzania", rat:67}, {name:"Sudan", rat:66}, {name:"Malta", rat:63}, {name:"Latvia", rat:65},
+        {name:"Lithuania", rat:65}, {name:"Kazakhstan", rat:69}, {name:"Moldova", rat:65}, {name:"New Caledonia", rat:61}, {name:"Fiji", rat:60},
+        {name:"Vanuatu", rat:60}, {name:"Tahiti", rat:61}, {name:"Solomon Islands", rat:62}, {name:"Papua New Guinea", rat:60}, {name:"Samoa", rat:58},
+        {name:"American Samoa", rat:55}, {name:"Tonga", rat:56}, {name:"Cook Islands", rat:56}, {name:"Maldives", rat:61}, {name:"Bhutan", rat:58},
+        {name:"Laos", rat:59}, {name:"Cambodia", rat:59}, {name:"Macau", rat:58}, {name:"Mongolia", rat:57}, {name:"Brunei", rat:57},
+        {name:"Guam", rat:56}, {name:"Sri Lanka", rat:56}, {name:"San Marino", rat:54}, {name:"Andorra", rat:62}, {name:"Liechtenstein", rat:61},
+        {name:"Gibraltar", rat:60}, {name:"Faroe Islands", rat:64}, {name:"Kosovo", rat:72}, {name:"Montserrat", rat:63}, {name:"Bermuda", rat:64},
+        {name:"Aruba", rat:61}, {name:"Cuba", rat:66}, {name:"Guyana", rat:66}, {name:"Suriname", rat:70}, {name:"Belize", rat:62}, {name:"Nicaragua", rat:67}
+    ];
+
+    const database = {
+        "Premier League": [
+            {name:"Man City", baseRat:91}, {name:"Arsenal", baseRat:88}, {name:"Liverpool", baseRat:87}, {name:"Chelsea", baseRat:84},
+            {name:"Man United", baseRat:83}, {name:"Tottenham", baseRat:82}, {name:"Newcastle", baseRat:82}, {name:"Aston Villa", baseRat:81},
+            {name:"Brighton", baseRat:80}, {name:"West Ham", baseRat:79}, {name:"Crystal Palace", baseRat:78}, {name:"Fulham", baseRat:78}
+        ],
+        "La Liga": [
+            {name:"Real Madrid", baseRat:92}, {name:"Barcelona", baseRat:89}, {name:"Atletico Madrid", baseRat:85}, {name:"Real Sociedad", baseRat:82},
+            {name:"Villarreal", baseRat:81}, {name:"Sevilla", baseRat:80}, {name:"Real Betis", baseRat:80}, {name:"Athletic Bilbao", baseRat:82}
+        ],
+        "Ligue 1": [
+            {name:"PSG", baseRat:88}, {name:"Marseille", baseRat:83}, {name:"Monaco", baseRat:82}, {name:"Lyon", baseRat:81}, {name:"Lille", baseRat:80}
+        ],
+        "MLS": [
+            {name:"Inter Miami", baseRat:80}, {name:"LA Galaxy", baseRat:76}, {name:"LAFC", baseRat:77}, {name:"Columbus Crew", baseRat:75}
+        ],
+        "Serie A Brasil": [
+            {name:"Flamengo", baseRat:81}, {name:"Palmeiras", baseRat:80}, {name:"Botafogo", baseRat:79}, {name:"Atletico Mineiro", baseRat:78}
+        ]
+    };
+
+    const teamThemes = { "Man City": "#46a7e0", "Arsenal": "#ef0107", "Liverpool": "#c8102e", "Real Madrid": "#d1d1d1", "Barcelona": "#004d98", "PSG": "#004170" };
+    const approxFirst = ["J.", "M.", "A.", "L.", "D.", "S.", "K.", "N.", "P.", "R.", "T.", "G.", "B.", "F.", "H.", "O."];
+    const approxLast = ["Smith", "Jones", "Muller", "Fernandez", "Silva", "Gomez", "Dubois", "Russo", "Santos", "Martin", "Hansen", "Ali", "Tanaka", "Park"];
+    const completePositions = ["ST", "LW", "RW", "CAM", "CM", "CDM", "CB", "GK"];
+
+    let pName = "", pPos = "", club = "", nation = "", currentLeague = "Premier League";
+    let skillPoints = 0, currentStep = 0, schedule = [], currentYear = 2026, matchesPlayed = 0;
+    let rostersMemory = {}; 
+    let matchInProgress = false;
+    let userGoalsThisSeason = 0;
+    let newsItems = [];
+    
+    let attributes = {
+        PAC:{name:"Pace",val:60}, SHO:{name:"Shooting",val:60}, FIN:{name:"Finishing",val:60},
+        SPS:{name:"Short Passing",val:60}, LPS:{name:"Long Passing",val:60}, VIS:{name:"Vision",val:60},
+        DRI:{name:"Dribbling",val:60}, AGI:{name:"Agility",val:60}, DEF:{name:"Defending",val:60},
+        INT:{name:"Interceptions",val:60}, PHY:{name:"Physicality",val:60}, STR:{name:"Strength",val:60},
+        STA:{name:"Stamina",val:60}, COM:{name:"Composure",val:60}
+    };
+    let clubStandings = [];
+
+    window.onload = function() {
+        const nSel = document.getElementById('setup-nation');
+        nationalDatabase.forEach(n => nSel.add(new Option(n.name, n.name)));
+        populateClubs();
+    };
+
+    function populateClubs() {
+        const l = document.getElementById('setup-league').value;
+        const cSel = document.getElementById('setup-club');
+        cSel.innerHTML = "";
+        database[l].forEach(t => cSel.add(new Option(t.name, t.name)));
+    }
+
+    function generateTeamRoster(teamName, tierRating) {
+        if (rostersMemory[teamName]) return rostersMemory[teamName];
+        let roster = [];
+        let used = new Set();
+        for (let i = 0; i < 11; i++) {
+            let name = "";
+            while(true) {
+                name = `${approxFirst[Math.floor(Math.random() * approxFirst.length)]} ${approxLast[Math.floor(Math.random() * approxLast.length)]}`;
+                if(!used.has(name)) { used.add(name); break; }
+            }
+            let pos = completePositions[i % completePositions.length];
+            let ovr = Math.min(95, Math.max(50, Math.floor(tierRating + (Math.random() * 8 - 4))));
+            roster.push({ name: name, pos: pos, ovr: ovr, app: 0, goals: 0 });
+        }
+        rostersMemory[teamName] = roster;
+        return roster;
+    }
+
+    function addNews(headline, category = "General") {
+        newsItems.unshift({ headline, category, date: schedule[currentStep]?.date || `Season ${currentYear}` });
+        const container = document.getElementById('news-feed-container');
+        if (container) {
+            const block = document.createElement('div');
+            block.className = "news-item";
+            block.innerHTML = `<div><strong>[${category.toUpperCase()}]</strong> ${headline}</div><div class="news-meta">Date: ${schedule[currentStep]?.date || 'Break'}</div>`;
+            container.insertBefore(block, container.firstChild);
+        }
+    }
+
+    function generateTransferRumors() {
+        const allClubs = [];
+        for (let l in database) database[l].forEach(c => allClubs.push(c.name));
+        const randomPlayer = `${approxFirst[Math.floor(Math.random() * approxFirst.length)]} ${approxLast[Math.floor(Math.random() * approxLast.length)]}`;
+        const c1 = allClubs[Math.floor(Math.random() * allClubs.length)];
+        let c2 = allClubs[Math.floor(Math.random() * allClubs.length)];
+        if (c1 === c2) c2 = "Paris Saint-Germain";
+        
+        const types = [
+            `TRANSFER LINE: ${c1} is monitoring safe bids for ${randomPlayer}.`,
+            `RUMOR: ${c2} is preparing a massive contract submission to sign ${randomPlayer}.`,
+            `DONE DEAL: ${randomPlayer} finalized a permanent move to ${c1}! Details locked.`
+        ];
+        addNews(types[Math.floor(Math.random() * types.length)], "Transfers");
+    }
+
+    function buildSchedules() {
+        schedule = [];
+        const seasonMonths = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"];
+        for(let i=1; i<=25; i++) {
+            let assignedMonth = seasonMonths[Math.floor((i-1)/2.8)] || "May";
+            let targetYear = ["Jan", "Feb", "Mar", "Apr", "May"].includes(assignedMonth) ? currentYear + 1 : currentYear;
+            schedule.push({ id: i, type: "Club", name: `League Fixture Round ${i}`, date: `${assignedMonth} ${1 + (i*4)%28}, ${targetYear}` });
+        }
+        
+        // Explicit authentic 2026 format framework addition: Qualifying -> Groups -> Knockout
+        schedule.push({ id: 26, type: "WC_Qualifying", name: "⚡ World Cup: Qualifying Playoff", date: `May 28, ${currentYear + 1}` });
+        schedule.push({ id: 27, type: "WorldCup_Group", name: "🏆 World Cup: Group Stage Match 1", date: `Jun 11, ${currentYear + 1}` });
+        schedule.push({ id: 28, type: "WorldCup_Group", name: "🏆 World Cup: Group Stage Match 2", date: `Jun 17, ${currentYear + 1}` });
+        schedule.push({ id: 29, type: "WorldCup_Knockout", name: "🏆 World Cup: Quarter-Final Eliminator", date: `Jun 24, ${currentYear + 1}` });
+        schedule.push({ id: 30, type: "WorldCup_Knockout", name: "🏆 World Cup: Grand Final Showdown", date: `Jul 02, ${currentYear + 1}` });
+    }
+
+    function startGame() {
+        pName = document.getElementById('setup-name').value;
+        pPos = document.getElementById('setup-pos').value;
+        currentLeague = document.getElementById('setup-league').value;
+        club = document.getElementById('setup-club').value;
+        nation = document.getElementById('setup-nation').value;
+        
+        if(teamThemes[club]) document.documentElement.style.setProperty('--team-color', teamThemes[club]);
+
+        clubStandings = [];
+        database[currentLeague].forEach(t => {
+            clubStandings.push({ name: t.name, baseRating: t.baseRat, played: 0, wins: 0, draws: 0, losses: 0, pts: 0 });
+            generateTeamRoster(t.name, t.baseRat);
+        });
+
+        nationalDatabase.forEach(nat => generateTeamRoster(nat.name, nat.rat));
+
+        buildSchedules();
+        populateRosterDropdowns();
+        document.getElementById('screen-setup').style.display = 'none';
+        document.getElementById('game-hub').style.display = 'block';
+        buildSkillTreeUI();
+        
+        addNews(`Career kicked off! Welcome ${pName} to the professional matrix framework.`, "System");
+        updateUI();
+    }
+
+    function populateRosterDropdowns() {
+        const sel = document.getElementById('roster-select-team');
+        sel.innerHTML = "";
+        sel.add(new Option(`-- Your Club: ${club} --`, club));
+        database[currentLeague].forEach(t => { if(t.name !== club) sel.add(new Option(t.name, t.name)); });
+    }
+
+    function renderRosterView() {
+        const teamSelected = document.getElementById('roster-select-team').value;
+        const body = document.getElementById('roster-body');
+        body.innerHTML = "";
+        let playersList = rostersMemory[teamSelected] ? [...rostersMemory[teamSelected]] : [];
+        if(teamSelected === club) {
+            playersList.unshift({ name: pName + " (You)", pos: pPos, ovr: getCalculatedOVR(), app: matchesPlayed, goals: userGoalsThisSeason });
+        }
+        playersList.forEach(p => {
+            let row = document.createElement('tr');
+            row.innerHTML = `<td>${p.name}</td><td>${p.pos}</td><td><strong>${p.ovr}</strong></td><td>${p.app}</td><td>${p.goals}</td>`;
+            body.appendChild(row);
+        });
+    }
+
+    function getUpgradeCost(currentValue) {
+        if (currentValue < 70) return 1;
+        if (currentValue < 80) return 2;
+        if (currentValue < 90) return 3;
+        return 4;
+    }
+
+    function buildSkillTreeUI() {
+        const grid = document.getElementById('skills-grid');
+        grid.innerHTML = "";
+        for (let key in attributes) {
+            let item = attributes[key];
+            let cost = getUpgradeCost(item.val);
+            let card = document.createElement('div');
+            card.className = "list-card";
+            card.innerHTML = `
+                <div><strong>${item.name}: ${item.val}</strong></div>
+                <button class="btn" style="padding:4px; margin-top:5px; font-size:11px;" ${skillPoints < cost ? 'disabled' : ''} onclick="upgradeStat('${key}')">Upgrade (-${cost} SP)</button>
+            `;
+            grid.appendChild(card);
+        }
+    }
+
+    function upgradeStat(key) {
+        let cost = getUpgradeCost(attributes[key].val);
+        if (skillPoints < cost) return;
+        if (attributes[key].val >= 99) return;
+        skillPoints -= cost; 
+        attributes[key].val = Math.min(99, attributes[key].val + 2);
+        buildSkillTreeUI(); 
+        updateUI();
+    }
+
+    function getCalculatedOVR() {
+        let sum = 0, count = 0; for(let k in attributes) { sum += attributes[k].val; count++; }
+        return Math.round(sum / count);
+    }
+
+    function updateUI() {
+        document.getElementById('hud-name').innerText = pName + ` (${pPos})`;
+        document.getElementById('hud-club').innerText = club;
+        document.getElementById('hud-nation').innerText = nation;
+        document.getElementById('hud-sp').innerText = skillPoints + " SP";
+        document.getElementById('hud-ovr').innerText = getCalculatedOVR();
+        
+        let currentMatch = schedule[currentStep] || { name: "Season Complete", date: "End" };
+        document.getElementById('hud-date').innerText = currentMatch.date;
+        document.getElementById('match-type-title').innerText = currentMatch.name;
+
+        clubStandings.sort((a,b) => b.pts - a.pts);
+        const tbody = document.getElementById('standings-body');
+        tbody.innerHTML = "";
+        clubStandings.forEach((t, i) => {
+            let row = document.createElement('tr');
+            if(t.name === club) row.className = "highlight-row";
+            row.innerHTML = `<td>${i+1}</td><td>${t.name}</td><td>${t.played}</td><td>${t.wins}</td><td>${t.draws}</td><td>${t.losses}</td><td><strong>${t.pts}</strong></td>`;
+            tbody.appendChild(row);
+        });
+        renderRosterView();
+    }
+
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-tab'));
+        document.getElementById('view-' + tabName).style.display = 'block';
+        document.getElementById('tab-' + tabName).classList.add('active-tab');
+    }
+
+    function triggerNetAnimation(isRightSide) {
+        const net = document.getElementById(isRightSide ? 'net-r' : 'net-l');
+        const rippleClass = isRightSide ? 'net-ripple-right' : 'net-ripple-left';
+        if (net) {
+            net.classList.add(rippleClass);
+            setTimeout(() => net.classList.remove(rippleClass), 1000);
+        }
+    }
+
+    function simulateRestOfLeague() {
+        let leagueTeams = database[currentLeague];
+        let processed = new Set([club]);
+        
+        let reportScores = [];
+        for (let i = 0; i < leagueTeams.length; i++) {
+            let t1 = leagueTeams[i].name; if (processed.has(t1)) continue;
+            let t2 = "";
+            for (let j = i + 1; j < leagueTeams.length; j++) {
+                if (!processed.has(leagueTeams[j].name)) { t2 = leagueTeams[j].name; break; }
+            }
+            if (!t2) break;
+            processed.add(t1); processed.add(t2);
+            let pT1 = clubStandings.find(t => t.name === t1);
+            let pT2 = clubStandings.find(t => t.name === t2);
+            let t1S = Math.floor(Math.random() * (2 + pT1.baseRating / 25));
+            let t2S = Math.floor(Math.random() * (2 + pT2.baseRating / 25));
+            if (pT1 && pT2) {
+                pT1.played++; pT2.played++;
+                if (t1S > t2S) { pT1.wins++; pT1.pts += 3; pT2.losses++; }
+                else if (t2S > t1S) { pT2.wins++; pT2.pts += 3; pT1.losses++; }
+                else { pT1.draws++; pT1.pts += 1; pT2.draws++; pT2.pts += 1; }
+                reportScores.push(`${t1} ${t1S} - ${t2S} ${t2}`);
+            }
+        }
+        if(reportScores.length > 0) {
+            addNews(`League Results: ${reportScores.slice(0, 2).join(' | ')}`, "Scores");
+        }
+    }
+
+    function runMatchEngine() {
+        if(matchInProgress) return;
+        if(currentStep >= schedule.length) { 
+            currentYear++; alert(`🎉 Loop Cycle complete! Transitioning context timeline to next campaign year: ${currentYear}.`); 
+            currentStep = 0; userGoalsThisSeason = 0;
+            clubStandings.forEach(t => { t.played = 0; t.wins = 0; t.draws = 0; t.losses = 0; t.pts = 0; });
+            buildSchedules(); updateUI(); return;
+        }
+
+        document.getElementById('match-report').style.display = 'none';
+        const matchItem = schedule[currentStep];
+        const ball = document.getElementById('v-ball');
+        const ticker = document.getElementById('match-ticker');
+        const btn = document.getElementById('play-match-btn');
+        
+        matchInProgress = true; btn.disabled = true; btn.innerText = "Simulating Match...";
+
+        let homeName = club, awayName = "Opponent", userTeamRating = 80, oppTeamRating = 76;
+
+        if(matchItem.type.startsWith("WorldCup") || matchItem.type === "WC_Qualifying") {
+            homeName = nation;
+            let randomOpp = nationalDatabase.filter(n => n.name !== nation)[Math.floor(Math.random() * (nationalDatabase.length - 1))];
+            awayName = randomOpp.name; oppTeamRating = randomOpp.rat;
+            userTeamRating = (nationalDatabase.find(n => n.name === nation) || {rat:80}).rat;
+        } else {
+            let opps = database[currentLeague].filter(t => t.name !== club);
+            let chosen = opps[Math.floor(Math.random() * opps.length)];
+            awayName = chosen.name; oppTeamRating = chosen.baseRat;
+            let pT = clubStandings.find(t => t.name === club); if(pT) userTeamRating = pT.baseRating;
+        }
+
+        document.getElementById('sb-home').innerText = homeName.substring(0,6).toUpperCase();
+        document.getElementById('sb-away').innerText = awayName.substring(0,6).toUpperCase();
+
+        let mScore = 0, aScore = 0, min = 0, userScored = false;
+        
+        // Inject upgraded user specific calculations derived from upgraded Attributes matrix
+        let attackFactor = (attributes.SHO.val + attributes.FIN.val + attributes.DRI.val) / 3;
+        let controlFactor = (attributes.PAC.val + attributes.AGI.val + attributes.STA.val) / 3;
+
+        let intv = setInterval(() => {
+            min += 5; // Faster, smooth incremental 5-minute ticks
+            document.getElementById('sb-timer').innerText = min + "'";
+            document.getElementById('sb-score').innerText = `${mScore} - ${aScore}`;
+            
+            if(ball) { 
+                ball.style.left = Math.floor(Math.random()*50 + 25) + "%"; 
+                ball.style.top = Math.floor(Math.random()*60 + 20) + "%"; 
+            }
+
+            // Stat integrated performance ticker updates
+            if (min % 30 === 0 && controlFactor > 75) {
+                ticker.innerText = `${min}' - Your high Pace and Agility split the opponent midfield wide open!`;
+            }
+
+            if(Math.random() < 0.12) {
+                let formulaChance = (0.5 + ((userTeamRating - oppTeamRating) / 100)) + (attackFactor > 70 ? 0.05 : 0);
+                if(Math.random() < formulaChance) {
+                    mScore++; if(ball) { ball.style.left = "97%"; ball.style.top = "50%"; } triggerNetAnimation(true);
+                    
+                    let scoringLuck = 0.25 + (attributes.FIN.val / 400); // Higher Finishing yields explicit target boosts
+                    if(!userScored && Math.random() < scoringLuck) { 
+                        userScored = true; userGoalsThisSeason++; 
+                        ticker.innerText = `${min}' - GOAL! You find the netting with an absolute rocket! ⚽`; 
+                    }
+                    else { ticker.innerText = `${min}' - GOAL! Elite team buildup inside the dangerous box!`; }
+                } else {
+                    aScore++; if(ball) { ball.style.left = "3%"; ball.style.top = "50%"; } triggerNetAnimation(false);
+                    ticker.innerText = `${min}' - GOAL! Opponent converts visual defensive opening.`;
+                }
+            }
+
+            if(min >= 90) {
+                clearInterval(intv); matchInProgress = false;
+                document.getElementById('sb-timer').innerText = "FT"; btn.disabled = false; btn.innerText = "Sim Matchday";
+
+                // Base calculation heavily anchored upon defense & stamina stats to resist performance dropping
+                let baselineRating = (mScore > aScore ? 7.2 : 5.8) + (attributes.STA.val / 100);
+                let finalRating = Math.min(10.0, parseFloat(baselineRating + Math.random()*1.5)).toFixed(1);
+                let sp = finalRating >= 8.5 ? 3 : finalRating >= 6.0 ? 2 : 1; skillPoints += sp; matchesPlayed++;
+
+                document.getElementById('rep-rating').innerText = `${finalRating} / 10`;
+                document.getElementById('rep-sp').innerText = `+${sp} Skill Points (SP)`;
+                document.getElementById('match-report').style.display = 'block';
+
+                addNews(`FT SCORE: ${homeName} ${mScore} - ${aScore} ${awayName}. Player Rating: ${finalRating}`, "Matchday");
+                generateTransferRumors();
+
+                if(matchItem.type === "Club") {
+                    let pT = clubStandings.find(t => t.name === club);
+                    let oT = clubStandings.find(t => t.name === awayName);
+                    if(pT) { pT.played++; if(mScore > aScore) { pT.wins++; pT.pts+=3; if(oT) oT.losses++; } else if(aScore > mScore) { if(oT) { oT.wins++; oT.pts+=3; } pT.losses++; } else { pT.draws++; pT.pts+=1; if(oT) { oT.draws++; oT.pts+=1; } } }
+                    simulateRestOfLeague();
+                }
+                currentStep++; updateUI();
+            }
+        }, 100);
+    }
+</script>
+</body>
+</html>
